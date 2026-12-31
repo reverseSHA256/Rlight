@@ -1,0 +1,19 @@
+[package]
+name = "rl-layout"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+[dependencies]
+rl-dom.workspace = true
+rl-engine.workspace = true
+rustc-hash.workspace = true
+anyhow.workspace = true
+cssparser.workspace = true
+taffy.workspace = true
+tiny-skia.workspace = true
+cosmic-text.workspace = true
+unicode-script = "=0.5.9" # cosmic-text already brings it; its Fallback trait names a type of this crate
+image.workspace = true
+flate2.workspace = true
+resvg.workspace = true
+serde_json.workspace = true
