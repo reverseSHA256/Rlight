@@ -1,11 +1,11 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-    <img src="assets/logo-light.svg" alt="Rlight" width="260">
+    <img src="assets/logo-light.svg" alt="Rlight, a headless browser written in Rust" width="260">
   </picture>
 </p>
 
-<p align="center"><b>A fast, light headless browser for scraping and AI agents.</b><br>Written in Rust. One program, no Chrome.</p>
+<p align="center"><b>A fast, lightweight headless browser for web scraping and AI agents.</b><br>Written in Rust. One program, no Chrome.</p>
 
 <p align="center">
   <a href="https://github.com/reverseSHA256/Rlight/releases/latest"><img src="https://img.shields.io/github/v/release/reverseSHA256/Rlight?label=release&color=d9541e" alt="Latest release"></a>
