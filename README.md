@@ -19,6 +19,7 @@
   <a href="#try-it">Try it</a> &nbsp;·&nbsp;
   <a href="#use-it-with-an-ai-agent">AI agents</a> &nbsp;·&nbsp;
   <a href="#use-it-with-puppeteer-or-playwright">Puppeteer and Playwright</a> &nbsp;·&nbsp;
+  <a href="docs/guide/README.md"><b>Guide</b></a> &nbsp;·&nbsp;
   <a href="#how-fast-is-it">Speed</a> &nbsp;·&nbsp;
   <a href="#what-it-cant-do">Limits</a>
 </p>
@@ -82,7 +83,7 @@ rlight scrape --file urls.txt --eval "document.title"
 rlight product https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html
 ```
 
-`rlight help fetch` shows everything else, like waiting for an element, proxies, cookies and PDF. If `product` can't find everything and Chrome is installed, it asks Chrome too. `--engine rlight` turns that off.
+`rlight help fetch` shows everything else, like waiting for an element, proxies, cookies and PDF. The [guide](docs/guide/command-line.md) explains it step by step. If `product` can't find everything and Chrome is installed, it asks Chrome too. `--engine rlight` turns that off.
 
 ## Use it with an AI agent
 
@@ -99,7 +100,7 @@ rlight product https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/in
 }
 ```
 
-Your agent can then open pages, read them, click, type, fill in forms, log in, switch tabs and take screenshots. If 63 tools are too many for your model, `rlight mcp --slim` offers the 12 most useful ones.
+Your agent can then open pages, read them, click, type, fill in forms, log in, switch tabs and take screenshots. If 63 tools are too many for your model, `rlight mcp --slim` offers the 12 most useful ones. The guide has [the whole list](docs/guide/ai-agents.md#all-tools).
 
 Agents get lost when a tool says "done" and nothing happened. So after a click, Rlight checks whether the page changed and tells the agent what it saw:
 
@@ -131,7 +132,7 @@ console.log(await page.$$eval('.quote .text', q => q.map(e => e.textContent)));
 await browser.disconnect();
 ```
 
-In Playwright it's `chromium.connectOverCDP('http://127.0.0.1:9222')`. Selenium and other WebDriver clients can use the same port.
+In Playwright it's `chromium.connectOverCDP('http://127.0.0.1:9222')`. Selenium and other WebDriver clients can use the same port. [Examples for all three](docs/guide/puppeteer-playwright-selenium.md) are in the guide.
 
 ## Write a script
 
@@ -151,7 +152,19 @@ return page.extract({
 rlight run quotes.js
 ```
 
-What you return is printed as JSON.
+What you return is printed as JSON. [Scripts](docs/guide/scripts.md) shows logins, several pages and all functions.
+
+## Learn more
+
+| Guide | What's in it |
+|---|---|
+| [Command line](docs/guide/command-line.md) | output formats, waiting, many pages, products, exit codes |
+| [AI agents and MCP](docs/guide/ai-agents.md) | set-up, all 63 tools, passwords, HTTP |
+| [Puppeteer, Playwright and Selenium](docs/guide/puppeteer-playwright-selenium.md) | an example for each, options of the server |
+| [Scripts](docs/guide/scripts.md) | log in, go through pages, read data |
+| [The agent](docs/guide/agent.md) | give a task in plain words, save it as a script |
+| [Network and logins](docs/guide/network-and-logins.md) | proxies, staying logged in, blocking, being polite |
+| [When something goes wrong](docs/guide/when-something-goes-wrong.md) | empty pages, slow pages, errors |
 
 ## How fast is it?
 
