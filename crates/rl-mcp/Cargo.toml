@@ -1,0 +1,18 @@
+[package]
+name = "rl-mcp"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+[dependencies]
+rl-engine.workspace = true
+rl-dom.workspace = true
+rl-net.workspace = true
+rl-layout.workspace = true
+rl-agent.workspace = true
+tokio.workspace = true
+axum.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+futures.workspace = true
+base64.workspace = true
+url.workspace = true
