@@ -1,0 +1,239 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo-light.svg" alt="Rlight" width="260">
+  </picture>
+</p>
+
+<p align="center"><b>A fast, light headless browser for scraping and AI agents.</b><br>Written in Rust. One program, no Chrome.</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/written_in-Rust-d9541e" alt="Written in Rust">
+  <img src="https://img.shields.io/badge/MCP-63_tools-d9541e" alt="MCP, 63 tools">
+  <img src="https://img.shields.io/badge/works_with-Puppeteer_%7C_Playwright_%7C_Selenium-555" alt="Works with Puppeteer, Playwright and Selenium">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm_Shield-555" alt="License: PolyForm Shield"></a>
+</p>
+
+<p align="center">
+  <a href="#get-it">Get it</a> &nbsp;·&nbsp;
+  <a href="#try-it">Try it</a> &nbsp;·&nbsp;
+  <a href="#use-it-with-an-ai-agent">AI agents</a> &nbsp;·&nbsp;
+  <a href="#use-it-with-puppeteer-or-playwright">Puppeteer and Playwright</a> &nbsp;·&nbsp;
+  <a href="#how-fast-is-it">Speed</a> &nbsp;·&nbsp;
+  <a href="#what-it-cant-do">Limits</a>
+</p>
+
+<p align="center"><img src="assets/demo.svg" alt="curl finds 0 quotes on a page that is built with JavaScript. Rlight finds 10 and prints them as Markdown." width="880"></p>
+
+Many pages are empty until their JavaScript runs. `curl` can't read those, and starting Chrome for each one is slow and eats memory. Rlight runs the JavaScript, gives you the finished page and is gone again.
+
+<div align="center">
+
+| **35 ms** | **9 MB** | **0.07 s** | **63** |
+|:---:|:---:|:---:|:---:|
+| to start and load a plain page.<br>Chrome takes 363 ms. | of memory for that page.<br>Chrome takes 409 MB. | for 200 plain pages<br>loaded at once. | tools for AI agents<br>in the MCP server. |
+
+</div>
+
+## Why I made it
+
+I wanted a browser that is free, starts fast and doesn't need 400 MB of RAM to read one web page. So Rlight isn't based on Chrome or any other browser. V8 runs the JavaScript and html5ever parses the HTML. The rest, like the DOM, the web APIs, layout and the servers, is written for this project.
+
+| What you get | |
+|---|---|
+| **Clean content** | HTML, Markdown, plain text, links, JSON-LD, screenshots and PDF |
+| **Many pages at once** | give it a list of addresses and get one JSON line for each |
+| **Real actions** | click, type, fill in forms, log in, scroll, download, work with several tabs |
+| **Your choice of tool** | command line, MCP, Puppeteer, Playwright, Selenium or a small script |
+| **Network settings** | HTTP and SOCKS5 proxies, cookies, own headers, ad block lists, `robots.txt` |
+| **Honest answers** | a click that did nothing says `no_effect`, and a 404 is an error, not content |
+
+Rlight is young. Many sites work, some don't. Have a look at [what it can't do](#what-it-cant-do) before you build something on it.
+
+## Get it
+
+There are no ready-made downloads yet, so you build it yourself. You need Git, the current stable [Rust](https://rustup.rs) and a C++ compiler. On a Mac, `xcode-select --install` gives you the compiler. On Ubuntu or Debian it's the package `build-essential`.
+
+```bash
+git clone https://github.com/reverseSHA256/Rlight
+cd Rlight
+tools/build.sh
+```
+
+You end up with `target/release/rlight`. Copy it wherever you keep your programs. The first build takes 2 to 4 minutes on a fast computer and needs about 3 GB of disk space. On Windows, run the script in Git Bash.
+
+## Try it
+
+```bash
+# a page as Markdown, or only its links
+rlight fetch https://example.com --dump markdown
+rlight fetch https://example.com --dump links
+
+# run some JavaScript in the page and print the result
+rlight fetch https://quotes.toscrape.com/js/ --eval "document.querySelectorAll('.quote').length"
+
+# print the text and save a picture
+rlight fetch https://example.com --dump text --screenshot page.png
+
+# lots of pages, one JSON line for each
+rlight scrape --file urls.txt --eval "document.title"
+
+# name, price, currency and stock of a product page
+rlight product https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html
+```
+
+`rlight help fetch` shows everything else, like waiting for an element, proxies, cookies and PDF. If `product` can't find everything and Chrome is installed, it asks Chrome too. `--engine rlight` turns that off.
+
+## Use it with an AI agent
+
+`rlight mcp` is an MCP server. Add it to your client like this:
+
+```json
+{
+  "mcpServers": {
+    "rlight": {
+      "command": "/path/to/rlight",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+Your agent can then open pages, read them, click, type, fill in forms, log in, switch tabs and take screenshots. If 63 tools are too many for your model, `rlight mcp --slim` offers the 12 most useful ones.
+
+Agents get lost when a tool says "done" and nothing happened. So after a click, Rlight checks whether the page changed and tells the agent what it saw:
+
+```text
+no_effect: clicked <span.text> at (640, 142), but nothing changed: ...
+
+Clicked <a> "Next →" at (1168.5, 541.8): the page went to https://quotes.toscrape.com/js/page/2/ ...
+```
+
+There is also `rlight agent`, which lets a language model drive the browser from your terminal. It takes your own API key from the environment, or a local model through `--base-url`.
+
+## Use it with Puppeteer or Playwright
+
+Start the server:
+
+```bash
+rlight serve --port 9222
+```
+
+Then connect to it instead of launching Chrome. The rest of your code stays the same:
+
+```js
+import puppeteer from 'puppeteer-core';
+
+const browser = await puppeteer.connect({ browserURL: 'http://127.0.0.1:9222' });
+const page = await browser.newPage();
+await page.goto('https://quotes.toscrape.com/js/');
+console.log(await page.$$eval('.quote .text', q => q.map(e => e.textContent)));
+await browser.disconnect();
+```
+
+In Playwright it's `chromium.connectOverCDP('http://127.0.0.1:9222')`. Selenium and other WebDriver clients can use the same port.
+
+## Write a script
+
+For small jobs you don't need Node at all. Save this as `quotes.js`:
+
+```js
+const page = new Page();
+await page.goto('https://quotes.toscrape.com/js/');
+await page.click('.next a');
+await page.waitForSelector('.quote');
+return page.extract({
+  quotes: [{ selector: '.quote', fields: { text: '.text', author: '.author' } }],
+});
+```
+
+```bash
+rlight run quotes.js
+```
+
+What you return is printed as JSON.
+
+## How fast is it?
+
+Every browser loaded the same test pages on the same computer, and a result only counts if the whole page came back right. **Bold** marks the best in each row, and where Rlight is clearly ahead.
+
+**One page, with a fresh start each time**
+
+| | Rlight | Rlight next to Chrome | Blood Browser | Obscura | Lightpanda | Chrome |
+|---|---|---|---|---|---|---|
+| Plain page | 35&nbsp;ms<br>9&nbsp;MB | **10× faster**<br>**43× less memory** | **32&nbsp;ms**<br>**5&nbsp;MB** | 40&nbsp;ms<br>12&nbsp;MB | 44&nbsp;ms<br>20&nbsp;MB | 363&nbsp;ms<br>409&nbsp;MB |
+| Loads its data with JavaScript | 83&nbsp;ms<br>15&nbsp;MB | **4.6× faster**<br>**26× less memory** | **81&nbsp;ms**<br>**10&nbsp;MB** | 89&nbsp;ms<br>20&nbsp;MB | 94&nbsp;ms<br>25&nbsp;MB | 384&nbsp;ms<br>398&nbsp;MB |
+| React | 89&nbsp;ms<br>16&nbsp;MB | **4.4× faster**<br>**25× less memory** | **85&nbsp;ms**<br>**10&nbsp;MB** | 99&nbsp;ms<br>18&nbsp;MB | 100&nbsp;ms<br>25&nbsp;MB | 396&nbsp;ms<br>397&nbsp;MB |
+| Heavy script | **231&nbsp;ms**<br>17&nbsp;MB | **2.4× faster**<br>**25× less memory** | 556&nbsp;ms<br>**14&nbsp;MB** | **231&nbsp;ms**<br>30&nbsp;MB | 240&nbsp;ms<br>27&nbsp;MB | 560&nbsp;ms<br>422&nbsp;MB |
+| Shows its text after a timer | 362&nbsp;ms<br>9&nbsp;MB | a bit faster<br>**42× less memory** | **67&nbsp;ms**<br>**5&nbsp;MB** | 382&nbsp;ms<br>11&nbsp;MB | 390&nbsp;ms<br>20&nbsp;MB | 383&nbsp;ms<br>389&nbsp;MB |
+
+**200 pages at once**
+
+| Rlight is | than Blood Browser | than Obscura | than Lightpanda |
+|---|---|---|---|
+| Plain page | **1.5× faster**<br>4.3× less memory | **3.5× faster**<br>2.2× less memory | **1.4× faster**<br>2.6× less memory |
+| Loads its data with JavaScript | **1.2× faster**<br>5.2× less memory | **3× faster**<br>2.4× less memory | **2.4× faster**<br>1.9× less memory |
+| React | **1.4× faster**<br>4.8× less memory | **3.5× faster**<br>2.1× less memory | **1.1× faster**<br>1.7× less memory |
+| Heavy script | **3.3× faster**<br>1.9× less memory | a bit slower<br>1.4× less memory | a bit slower<br>1.3× less memory |
+| Shows its text after a timer | 3× slower<br>3.9× less memory | **3.7× faster**<br>2.2× less memory | a bit faster<br>2.1× less memory |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/speed-dark.svg">
+  <img src="assets/speed-light.svg" alt="Bar chart: time and memory of Rlight, Blood Browser, Obscura and Lightpanda for 200 pages at once. The numbers are in the table below." width="880">
+</picture>
+
+<details>
+<summary>The exact numbers</summary>
+
+| | Rlight | Blood Browser | Obscura | Lightpanda |
+|---|---|---|---|---|
+| Plain page | **0.07&nbsp;s**<br>**221&nbsp;MB** | 0.10&nbsp;s<br>960&nbsp;MB | 0.23&nbsp;s<br>507&nbsp;MB | 0.10&nbsp;s<br>587&nbsp;MB |
+| Loads its data with JavaScript | **0.14&nbsp;s**<br>**390&nbsp;MB** | 0.17&nbsp;s<br>2,042&nbsp;MB | 0.42&nbsp;s<br>952&nbsp;MB | 0.34&nbsp;s<br>741&nbsp;MB |
+| React | **0.16&nbsp;s**<br>**412&nbsp;MB** | 0.23&nbsp;s<br>1,992&nbsp;MB | 0.55&nbsp;s<br>869&nbsp;MB | 0.18&nbsp;s<br>739&nbsp;MB |
+| Heavy script | 3.15&nbsp;s<br>**724&nbsp;MB** | 10.43&nbsp;s<br>1,381&nbsp;MB | 2.98&nbsp;s<br>1,060&nbsp;MB | **2.93&nbsp;s**<br>1,003&nbsp;MB |
+| Shows its text after a timer | 0.40&nbsp;s<br>**229&nbsp;MB** | **0.13&nbsp;s**<br>908&nbsp;MB | 1.49&nbsp;s<br>518&nbsp;MB | 0.42&nbsp;s<br>493&nbsp;MB |
+
+Each browser ran with the settings that were fastest for it. Fewer pages at a time take longer but need less memory: 92 to 240 MB for Rlight and 122 to 473 MB for Blood Browser, which came second in this.
+
+Versions: Blood Browser 0.1.14, Obscura 0.3.0, Lightpanda 1.0.11, Chrome 159. Chrome has no command that loads a list of pages, so it's only in the first table.
+
+</details>
+
+Where Rlight isn't the best:
+
+- For a single page, Blood Browser is hard to beat. It was faster on four of these five and used less memory on all of them.
+- Rlight really waits when a page waits for a timer. Blood Browser is about 3 to 5 times faster there.
+- On 200 heavy scripts it's a little behind Obscura and Lightpanda. On Linux x64, Blood Browser can compile scripts and may do much better than here. I haven't measured that.
+
+These are my own test pages, so try it with the sites you need.
+
+## Where it runs
+
+| System | State |
+|---|---|
+| macOS 15 or newer, Apple silicon | This is where I work on it, so it's tested the most. |
+| Linux, x64 and arm64 | Tested on Ubuntu 26.04 and Debian 12. One test with a Go client fails now and then on x64. |
+| Windows, x64 | It builds, and the MCP tools work under Wine. |
+
+## What it can't do
+
+- **Get past bot protection.** It doesn't solve CAPTCHAs. If a site sends a bot check instead of the page, `fetch` tells you which service it was.
+- **Behave like Chrome everywhere.** In a sample of 500 files from the official web platform tests, Rlight got 224 completely right and Chrome 392.
+- **WebGL, video and audio.**
+- **Upload files or answer `alert` and `confirm` boxes through MCP.** With Puppeteer both work. For uploads, start the server with `--allow-file-access`.
+- **Keep IndexedDB.** It's empty again on the next page. Cookies and localStorage can be kept with `--storage-dir`.
+
+If a page comes out wrong, please [open an issue](https://github.com/reverseSHA256/Rlight/issues) with the address and what you expected to see.
+
+## Safe by default
+
+- Pages can't reach your local network unless you pass `--allow-private-network`.
+- The MCP server can't save files or run script files until you give it a folder for that.
+- The browser server listens only on your own machine, and it won't listen on other addresses without a token.
+- `--obey-robots` skips pages that a site's `robots.txt` disallows. Please be nice to the sites you visit.
+
+## License
+
+[PolyForm Shield 1.0.0](LICENSE). You can use Rlight for free, also at work, and you can change it and share it. You can't use it to build a product that competes with it.
+
+The copy of html5ever in `vendor/` has one small change and keeps its own license, MIT or Apache 2.0.
