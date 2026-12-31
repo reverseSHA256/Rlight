@@ -238,6 +238,10 @@ These are my own test pages, so try it with the sites you need.
 
 If a page comes out wrong, please [open an issue](https://github.com/reverseSHA256/Rlight/issues) with the address and what you expected to see.
 
+## Help out
+
+Bug reports, ideas and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how to report a page, how to build and test, and which folder does what.
+
 ## Safe by default
 
 - Pages can't reach your local network unless you pass `--allow-private-network`.
