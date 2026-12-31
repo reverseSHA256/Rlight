@@ -298,6 +298,19 @@ Bug reports, ideas and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says
 - The browser server listens only on your own machine, and it won't listen on other addresses without a token.
 - `--obey-robots` skips pages that a site's `robots.txt` disallows. Please be nice to the sites you visit.
 
+## Questions and support
+
+Questions? Telegram: [@Azurecap](https://t.me/Azurecap)
+
+Like the work, or want to say thanks? Tips are welcome:
+
+| Coin | Address |
+|---|---|
+| Bitcoin (BTC) | `128KFeCCAFy3umezUrgRLWyTjC4TAmHFdF` |
+| Ethereum (ERC-20) | `0x15833f285f0f79aba39a19b42fb63ff282fc26f0` |
+| Solana (SOL) | `7ohjp3Cb4NYVG5bNMsojuCUeEnXZgQsEa4AsQHoM4WJc` |
+| Litecoin (LTC) | `LYmn6RE6tTUsbZU1PDANd41QVkiZyPh1bK` |
+
 ## License
 
 [PolyForm Shield 1.0.0](LICENSE). You can use Rlight for free, also at work, and you can change it and share it. You can't use it to build a product that competes with it.
