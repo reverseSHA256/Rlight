@@ -63,21 +63,21 @@ Rlight is young. Many sites work, some don't. Have a look at [what it can't do](
 | Windows on Intel or AMD | [rlight-windows-x64.zip](https://github.com/reverseSHA256/Rlight/releases/latest/download/rlight-windows-x64.zip) |
 | Docker | `ghcr.io/reversesha256/rlight`, see [Use it with Docker](#use-it-with-docker) |
 
-Or in one go, here for a Mac:
+Or in one go, here for macOS:
 
 ```bash
 curl -L https://github.com/reverseSHA256/Rlight/releases/latest/download/rlight-macos-arm64.tar.gz | tar -xz
 ./rlight-macos-arm64/rlight fetch https://example.com --dump markdown
 ```
 
-On a Mac, `curl` is the better way: the program isn't signed by Apple, and macOS blocks it when it comes from a web browser. The Linux files run on Ubuntu 22.04, Debian 12 and newer. All files and their checksums are on the [release page](https://github.com/reverseSHA256/Rlight/releases/latest).
+The macOS program isn't signed by Apple, so download it with `curl`. If it comes from a web browser, macOS blocks it. The Linux files run on Ubuntu 22.04, Debian 12 and newer. All files and their checksums are on the [release page](https://github.com/reverseSHA256/Rlight/releases/latest).
 
 To use it from everywhere, copy the program into a folder of your `PATH`, for example `~/.local/bin`.
 
 <details>
 <summary>Build it yourself</summary>
 
-You need Git, the current stable [Rust](https://rustup.rs) and a C++ compiler. On a Mac, `xcode-select --install` gives you the compiler. On Ubuntu or Debian it's the package `build-essential`.
+You need Git, the current stable [Rust](https://rustup.rs) and a C++ compiler. For the compiler, run `xcode-select --install` on macOS, or install the package `build-essential` on Ubuntu or Debian.
 
 ```bash
 git clone https://github.com/reverseSHA256/Rlight
