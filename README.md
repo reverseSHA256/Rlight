@@ -9,9 +9,9 @@
 
 <p align="center">
   <a href="https://github.com/reverseSHA256/Rlight/releases/latest"><img src="https://img.shields.io/github/v/release/reverseSHA256/Rlight?label=release&color=d9541e" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/written_in-Rust-d9541e" alt="Written in Rust">
-  <img src="https://img.shields.io/badge/MCP-63_tools-d9541e" alt="MCP, 63 tools">
-  <img src="https://img.shields.io/badge/works_with-Puppeteer_%7C_Playwright_%7C_Selenium-555" alt="Works with Puppeteer, Playwright and Selenium">
+  <a href="crates"><img src="https://img.shields.io/badge/written_in-Rust-d9541e" alt="Written in Rust"></a>
+  <a href="docs/guide/ai-agents.md#all-tools"><img src="https://img.shields.io/badge/MCP-63_tools-d9541e" alt="MCP, 63 tools"></a>
+  <a href="docs/guide/puppeteer-playwright-selenium.md"><img src="https://img.shields.io/badge/works_with-Puppeteer_%7C_Playwright_%7C_Selenium-555" alt="Works with Puppeteer, Playwright and Selenium"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm_Shield-555" alt="License: PolyForm Shield"></a>
 </p>
 
