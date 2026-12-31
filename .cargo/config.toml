@@ -1,0 +1,3 @@
+# macOS 15 is the oldest version on which system libraries can start at their first use, see crates/rlight/build.rs
+[env]
+MACOSX_DEPLOYMENT_TARGET = "15.0"

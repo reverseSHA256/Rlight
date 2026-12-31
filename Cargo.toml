@@ -1,0 +1,63 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["vendor"]
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license-file = "LICENSE"
+[workspace.dependencies]
+# rl-engine adds pointers of 4 bytes where a ready V8 with them exists
+v8 = "158.1.0"
+html5ever = "0.40.1"
+selectors = "0.44.0"
+cssparser = "0.38.0"
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.13.5", features = ["gzip","brotli","zstd","deflate","socks","stream","http2","multipart"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+url = "2"
+bytes = "1"
+anyhow = "1"
+futures = "0.3"
+clap = { version = "4", features = ["derive"] }
+base64 = "0.22"
+encoding_rs = "0.8"
+rustc-hash = "2"
+precomputed-hash = "0.1"
+tokio-tungstenite = { version = "*", features = ["rustls-tls-webpki-roots"] }
+sha1 = "*"
+sha2 = "*"
+getrandom = "*"
+ipnet = "2"
+rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+taffy = "*"
+tiny-skia = "*"
+cosmic-text = "*"
+image = { version = "*", default-features = false, features = ["png","jpeg","gif","webp"] }
+flate2 = "1"
+resvg = "*"
+axum = { version = "*", features = ["ws"] }
+rustyline = "*"
+clap_complete = "4"
+mimalloc = "*"
+rl-layout = { path = "crates/rl-layout" }
+rl-cdp = { path = "crates/rl-cdp" }
+rl-mcp = { path = "crates/rl-mcp" }
+rl-agent = { path = "crates/rl-agent" }
+rl-dom = { path = "crates/rl-dom" }
+rl-net = { path = "crates/rl-net" }
+rl-engine = { path = "crates/rl-engine" }
+# One change for deeply nested pages, see vendor/html5ever/CHANGES.txt
+[patch.crates-io]
+html5ever = { path = "vendor/html5ever" }
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = "symbols"
+[profile.fast]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true

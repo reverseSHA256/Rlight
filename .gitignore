@@ -1,0 +1,9 @@
+target/
+.wt/
+.cargo-home/
+*.log
+.DS_Store
+node_modules
+crates/rl-engine/snapshot.bin
+.env.local
+__pycache__/
