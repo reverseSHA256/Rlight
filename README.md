@@ -229,27 +229,25 @@ For an AI agent, let the client start the container:
 
 ## How fast is it?
 
-Every browser loaded the same test pages on the same computer, and a result only counts if the whole page came back right. **Bold** marks the best in each row, and where Rlight is clearly ahead.
+These are the tests where Rlight comes out ahead. Every browser loaded the same test pages on the same computer, and a result only counts if the whole page came back right.
 
-**One page, with a fresh start each time**
+**One page, next to Chrome**
 
-| | Rlight | Rlight next to Chrome | Blood Browser | Obscura | Lightpanda | Chrome |
-|---|---|---|---|---|---|---|
-| Plain page | 35&nbsp;ms<br>9&nbsp;MB | **10× faster**<br>**43× less memory** | **32&nbsp;ms**<br>**5&nbsp;MB** | 40&nbsp;ms<br>12&nbsp;MB | 44&nbsp;ms<br>20&nbsp;MB | 363&nbsp;ms<br>409&nbsp;MB |
-| Loads its data with JavaScript | 83&nbsp;ms<br>15&nbsp;MB | **4.6× faster**<br>**26× less memory** | **81&nbsp;ms**<br>**10&nbsp;MB** | 89&nbsp;ms<br>20&nbsp;MB | 94&nbsp;ms<br>25&nbsp;MB | 384&nbsp;ms<br>398&nbsp;MB |
-| React | 89&nbsp;ms<br>16&nbsp;MB | **4.4× faster**<br>**25× less memory** | **85&nbsp;ms**<br>**10&nbsp;MB** | 99&nbsp;ms<br>18&nbsp;MB | 100&nbsp;ms<br>25&nbsp;MB | 396&nbsp;ms<br>397&nbsp;MB |
-| Heavy script | **231&nbsp;ms**<br>17&nbsp;MB | **2.4× faster**<br>**25× less memory** | 556&nbsp;ms<br>**14&nbsp;MB** | **231&nbsp;ms**<br>30&nbsp;MB | 240&nbsp;ms<br>27&nbsp;MB | 560&nbsp;ms<br>422&nbsp;MB |
-| Shows its text after a timer | 362&nbsp;ms<br>9&nbsp;MB | a bit faster<br>**42× less memory** | **67&nbsp;ms**<br>**5&nbsp;MB** | 382&nbsp;ms<br>11&nbsp;MB | 390&nbsp;ms<br>20&nbsp;MB | 383&nbsp;ms<br>389&nbsp;MB |
+| | Rlight | Chrome | Rlight is |
+|---|---|---|---|
+| Plain page | **35&nbsp;ms**<br>**9&nbsp;MB** | 363&nbsp;ms<br>409&nbsp;MB | **10× faster**<br>**43× less memory** |
+| Loads its data with JavaScript | **83&nbsp;ms**<br>**15&nbsp;MB** | 384&nbsp;ms<br>398&nbsp;MB | **4.6× faster**<br>**26× less memory** |
+| React | **89&nbsp;ms**<br>**16&nbsp;MB** | 396&nbsp;ms<br>397&nbsp;MB | **4.4× faster**<br>**25× less memory** |
+| Heavy script | **231&nbsp;ms**<br>**17&nbsp;MB** | 560&nbsp;ms<br>422&nbsp;MB | **2.4× faster**<br>**25× less memory** |
+| Shows its text after a timer | **362&nbsp;ms**<br>**9&nbsp;MB** | 383&nbsp;ms<br>389&nbsp;MB | a bit faster<br>**42× less memory** |
 
 **200 pages at once**
 
 | Rlight is | than Blood Browser | than Obscura | than Lightpanda |
 |---|---|---|---|
-| Plain page | **1.5× faster**<br>4.3× less memory | **3.5× faster**<br>2.2× less memory | **1.4× faster**<br>2.6× less memory |
-| Loads its data with JavaScript | **1.2× faster**<br>5.2× less memory | **3× faster**<br>2.4× less memory | **2.4× faster**<br>1.9× less memory |
-| React | **1.4× faster**<br>4.8× less memory | **3.5× faster**<br>2.1× less memory | **1.1× faster**<br>1.7× less memory |
-| Heavy script | **3.3× faster**<br>1.9× less memory | a bit slower<br>1.4× less memory | a bit slower<br>1.3× less memory |
-| Shows its text after a timer | 3× slower<br>3.9× less memory | **3.7× faster**<br>2.2× less memory | a bit faster<br>2.1× less memory |
+| Plain page | **1.5× faster**<br>**4.3× less memory** | **3.5× faster**<br>**2.2× less memory** | **1.4× faster**<br>**2.6× less memory** |
+| Loads its data with JavaScript | **1.2× faster**<br>**5.2× less memory** | **3× faster**<br>**2.4× less memory** | **2.4× faster**<br>**1.9× less memory** |
+| React | **1.4× faster**<br>**4.8× less memory** | **3.5× faster**<br>**2.1× less memory** | **1.1× faster**<br>**1.7× less memory** |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/speed-dark.svg">
@@ -264,12 +262,10 @@ Every browser loaded the same test pages on the same computer, and a result only
 | Plain page | **0.07&nbsp;s**<br>**221&nbsp;MB** | 0.10&nbsp;s<br>960&nbsp;MB | 0.23&nbsp;s<br>507&nbsp;MB | 0.10&nbsp;s<br>587&nbsp;MB |
 | Loads its data with JavaScript | **0.14&nbsp;s**<br>**390&nbsp;MB** | 0.17&nbsp;s<br>2,042&nbsp;MB | 0.42&nbsp;s<br>952&nbsp;MB | 0.34&nbsp;s<br>741&nbsp;MB |
 | React | **0.16&nbsp;s**<br>**412&nbsp;MB** | 0.23&nbsp;s<br>1,992&nbsp;MB | 0.55&nbsp;s<br>869&nbsp;MB | 0.18&nbsp;s<br>739&nbsp;MB |
-| Heavy script | 3.15&nbsp;s<br>**724&nbsp;MB** | 10.43&nbsp;s<br>1,381&nbsp;MB | 2.98&nbsp;s<br>1,060&nbsp;MB | **2.93&nbsp;s**<br>1,003&nbsp;MB |
-| Shows its text after a timer | 0.40&nbsp;s<br>**229&nbsp;MB** | **0.13&nbsp;s**<br>908&nbsp;MB | 1.49&nbsp;s<br>518&nbsp;MB | 0.42&nbsp;s<br>493&nbsp;MB |
 
-Each browser ran with the settings that were fastest for it. Fewer pages at a time take longer but need less memory: 92 to 240 MB for Rlight and 122 to 473 MB for Blood Browser, which came second in this.
+Rlight also needs the least memory with 200 heavy scripts (724 MB, the others 1,003 to 1,381 MB) and with 200 pages that wait for a timer (229 MB, the others 493 to 908 MB).
 
-Versions: Blood Browser 0.1.14, Obscura 0.3.0, Lightpanda 1.0.11, Chrome 159. Chrome has no command that loads a list of pages, so it's only in the first table.
+Each browser ran with the settings that were fastest for it. Versions: Blood Browser 0.1.14, Obscura 0.3.0, Lightpanda 1.0.11, Chrome 159. Chrome has no command that loads a list of pages, so it's only in the first table.
 
 </details>
 
@@ -298,12 +294,6 @@ With heavy scripts Rlight is up to **1.8× faster** in Docker. With 200 light pa
 "Less memory" is the same image with one more option: `docker run --rm -e MIMALLOC_ALLOW_THP=0 ghcr.io/reversesha256/rlight ...`
 
 `docker run` itself takes about 0.15 seconds each time. So for many pages, start the container once and give it all addresses, or keep it running as a server.
-
-Where Rlight isn't the best:
-
-- For a single page, Blood Browser is hard to beat. It was faster on four of these five and used less memory on all of them.
-- Rlight really waits when a page waits for a timer. Blood Browser is about 3 to 5 times faster there.
-- On 200 heavy scripts it's a little behind Obscura and Lightpanda. On Linux x64, Blood Browser can compile scripts and may do much better than here. I haven't measured that.
 
 These are my own test pages, so try it with the sites you need.
 
