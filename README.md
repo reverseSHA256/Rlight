@@ -8,6 +8,7 @@
 <p align="center"><b>A fast, light headless browser for scraping and AI agents.</b><br>Written in Rust. One program, no Chrome.</p>
 
 <p align="center">
+  <a href="https://github.com/reverseSHA256/Rlight/releases/latest"><img src="https://img.shields.io/github/v/release/reverseSHA256/Rlight?label=release&color=d9541e" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/written_in-Rust-d9541e" alt="Written in Rust">
   <img src="https://img.shields.io/badge/MCP-63_tools-d9541e" alt="MCP, 63 tools">
   <img src="https://img.shields.io/badge/works_with-Puppeteer_%7C_Playwright_%7C_Selenium-555" alt="Works with Puppeteer, Playwright and Selenium">
@@ -19,12 +20,13 @@
   <a href="#try-it">Try it</a> &nbsp;·&nbsp;
   <a href="#use-it-with-an-ai-agent">AI agents</a> &nbsp;·&nbsp;
   <a href="#use-it-with-puppeteer-or-playwright">Puppeteer and Playwright</a> &nbsp;·&nbsp;
+  <a href="#use-it-with-docker">Docker</a> &nbsp;·&nbsp;
   <a href="docs/guide/README.md"><b>Guide</b></a> &nbsp;·&nbsp;
   <a href="#how-fast-is-it">Speed</a> &nbsp;·&nbsp;
   <a href="#what-it-cant-do">Limits</a>
 </p>
 
-<p align="center"><img src="assets/demo.svg" alt="curl finds 0 quotes on a page that is built with JavaScript. Rlight finds 10 and prints them as Markdown." width="880"></p>
+<p align="center"><img src="assets/benchmark.png" alt="Speed test with plain pages. With 200 pages at once Rlight is the fastest and lightest: Blood Browser takes 1.5 times as long and 4.3 times the memory, Obscura 3.5 and 2.2 times, Lightpanda 1.4 and 2.6 times. One page takes Rlight 35 ms and 9 MB, Chrome 363 ms and 409 MB." width="800"></p>
 
 Many pages are empty until their JavaScript runs. `curl` can't read those, and starting Chrome for each one is slow and eats memory. Rlight runs the JavaScript, gives you the finished page and is gone again.
 
@@ -53,7 +55,29 @@ Rlight is young. Many sites work, some don't. Have a look at [what it can't do](
 
 ## Get it
 
-There are no ready-made downloads yet, so you build it yourself. You need Git, the current stable [Rust](https://rustup.rs) and a C++ compiler. On a Mac, `xcode-select --install` gives you the compiler. On Ubuntu or Debian it's the package `build-essential`.
+| System | Download |
+|---|---|
+| Mac with Apple silicon, macOS 15 or newer | [rlight-macos-arm64.tar.gz](https://github.com/reverseSHA256/Rlight/releases/latest/download/rlight-macos-arm64.tar.gz) |
+| Linux on Intel or AMD | [rlight-linux-x64.tar.gz](https://github.com/reverseSHA256/Rlight/releases/latest/download/rlight-linux-x64.tar.gz) |
+| Linux on ARM | [rlight-linux-arm64.tar.gz](https://github.com/reverseSHA256/Rlight/releases/latest/download/rlight-linux-arm64.tar.gz) |
+| Windows on Intel or AMD | [rlight-windows-x64.zip](https://github.com/reverseSHA256/Rlight/releases/latest/download/rlight-windows-x64.zip) |
+| Docker | `ghcr.io/reversesha256/rlight`, see [Use it with Docker](#use-it-with-docker) |
+
+Or in one go, here for a Mac:
+
+```bash
+curl -L https://github.com/reverseSHA256/Rlight/releases/latest/download/rlight-macos-arm64.tar.gz | tar -xz
+./rlight-macos-arm64/rlight fetch https://example.com --dump markdown
+```
+
+On a Mac, `curl` is the better way: the program isn't signed by Apple, and macOS blocks it when it comes from a web browser. The Linux files run on Ubuntu 22.04, Debian 12 and newer. All files and their checksums are on the [release page](https://github.com/reverseSHA256/Rlight/releases/latest).
+
+To use it from everywhere, copy the program into a folder of your `PATH`, for example `~/.local/bin`.
+
+<details>
+<summary>Build it yourself</summary>
+
+You need Git, the current stable [Rust](https://rustup.rs) and a C++ compiler. On a Mac, `xcode-select --install` gives you the compiler. On Ubuntu or Debian it's the package `build-essential`.
 
 ```bash
 git clone https://github.com/reverseSHA256/Rlight
@@ -61,7 +85,9 @@ cd Rlight
 tools/build.sh
 ```
 
-You end up with `target/release/rlight`. Copy it wherever you keep your programs. The first build takes 2 to 4 minutes on a fast computer and needs about 3 GB of disk space. On Windows, run the script in Git Bash.
+You end up with `target/release/rlight`. The first build takes 2 to 4 minutes on a fast computer and needs about 3 GB of disk space. On Windows, run the script in Git Bash.
+
+</details>
 
 ## Try it
 
@@ -154,6 +180,41 @@ rlight run quotes.js
 
 What you return is printed as JSON. [Scripts](docs/guide/scripts.md) shows logins, several pages and all functions.
 
+## Use it with Docker
+
+The image runs on Intel, AMD and ARM. It has fonts for Latin, Cyrillic, Greek, Arabic and Hebrew text. In pictures and PDF files, other scripts such as Chinese or Hindi show up as boxes. Reading them as text works fine.
+
+```bash
+# read one page
+docker run --rm ghcr.io/reversesha256/rlight fetch https://example.com --dump markdown
+
+# save a picture
+docker run --rm ghcr.io/reversesha256/rlight fetch https://example.com --dump png > page.png
+
+# a server for Puppeteer and Playwright
+docker run --rm -p 127.0.0.1:9222:9222 -e RLIGHT_CDP_TOKEN=secret ghcr.io/reversesha256/rlight
+```
+
+The server in the container needs a token, because others could reach it. Put it into the address when you connect:
+
+```js
+const browser = await puppeteer.connect({ browserWSEndpoint: 'ws://127.0.0.1:9222/?token=secret' });
+// Playwright: await chromium.connectOverCDP('ws://127.0.0.1:9222/?token=secret')
+```
+
+For an AI agent, let the client start the container:
+
+```json
+{
+  "mcpServers": {
+    "rlight": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "ghcr.io/reversesha256/rlight", "mcp"]
+    }
+  }
+}
+```
+
 ## Learn more
 
 | Guide | What's in it |
@@ -226,7 +287,7 @@ These are my own test pages, so try it with the sites you need.
 |---|---|
 | macOS 15 or newer, Apple silicon | This is where I work on it, so it's tested the most. |
 | Linux, x64 and arm64 | Tested on Ubuntu 26.04 and Debian 12. One test with a Go client fails now and then on x64. |
-| Windows, x64 | It builds, and the MCP tools work under Wine. |
+| Windows, x64 | Each release is built and tried on Windows Server 2025. |
 
 ## What it can't do
 
