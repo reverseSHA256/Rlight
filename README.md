@@ -273,6 +273,32 @@ Versions: Blood Browser 0.1.14, Obscura 0.3.0, Lightpanda 1.0.11, Chrome 159. Ch
 
 </details>
 
+**Rlight in Docker**
+
+The comparison above was made on a Mac. This is only Rlight, once directly on that Mac and once in Docker on it:
+
+| One page | On a Mac | In Docker | In Docker, less memory |
+|---|---|---|---|
+| Plain page | 33&nbsp;ms<br>**9&nbsp;MB** | **27&nbsp;ms**<br>24&nbsp;MB | 29&nbsp;ms<br>12&nbsp;MB |
+| Loads its data with JavaScript | **85&nbsp;ms**<br>**15&nbsp;MB** | **85&nbsp;ms**<br>30&nbsp;MB | 89&nbsp;ms<br>16&nbsp;MB |
+| React | **91&nbsp;ms**<br>**15&nbsp;MB** | 92&nbsp;ms<br>35&nbsp;MB | 99&nbsp;ms<br>17&nbsp;MB |
+| Heavy script | 227&nbsp;ms<br>**17&nbsp;MB** | 164&nbsp;ms<br>31&nbsp;MB | **162&nbsp;ms**<br>19&nbsp;MB |
+| Shows its text after a timer | 370&nbsp;ms<br>**9&nbsp;MB** | **358&nbsp;ms**<br>20&nbsp;MB | 364&nbsp;ms<br>10&nbsp;MB |
+
+| 200 pages at once | On a Mac | In Docker | In Docker, less memory |
+|---|---|---|---|
+| Plain page | **0.07&nbsp;s**<br>226&nbsp;MB | 0.09&nbsp;s<br>366&nbsp;MB | 0.09&nbsp;s<br>**213&nbsp;MB** |
+| Loads its data with JavaScript | **0.14&nbsp;s**<br>390&nbsp;MB | 0.23&nbsp;s<br>384&nbsp;MB | 0.23&nbsp;s<br>**347&nbsp;MB** |
+| React | **0.16&nbsp;s**<br>420&nbsp;MB | 0.25&nbsp;s<br>393&nbsp;MB | 0.24&nbsp;s<br>**334&nbsp;MB** |
+| Heavy script | 3.40&nbsp;s<br>**687&nbsp;MB** | 1.84&nbsp;s<br>914&nbsp;MB | **1.80&nbsp;s**<br>799&nbsp;MB |
+| Shows its text after a timer | **0.40&nbsp;s**<br>**229&nbsp;MB** | 0.43&nbsp;s<br>382&nbsp;MB | 0.43&nbsp;s<br>328&nbsp;MB |
+
+With heavy scripts Rlight is up to **1.8× faster** in Docker. With 200 light pages it is up to 1.7× faster directly on the Mac.
+
+"Less memory" is the same image with one more option: `docker run --rm -e MIMALLOC_ALLOW_THP=0 ghcr.io/reversesha256/rlight ...`
+
+`docker run` itself takes about 0.15 seconds each time. So for many pages, start the container once and give it all addresses, or keep it running as a server.
+
 Where Rlight isn't the best:
 
 - For a single page, Blood Browser is hard to beat. It was faster on four of these five and used less memory on all of them.
