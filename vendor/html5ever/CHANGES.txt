@@ -1,0 +1,8 @@
+html5ever 0.40.1 (https://github.com/servo/html5ever, MIT or Apache-2.0), sources as published on crates.io.
+
+One change: the stack of open elements is its own type, `src/tree_builder/stack.rs`. It remembers whether a `p` element is
+in button scope and where a formatting element is open. Upstream walks the whole stack for that at every block start tag,
+so 100,000 nested elements took 10 seconds. The resulting tree is the same.
+
+To move to a newer version: copy its `src`, add `stack.rs`, and use `OpenElems` in `tree_builder/mod.rs` (the `open_elems`
+field, `p_in_button_scope`, `is_marker_or_open`) and `p_in_button_scope` for the `</p>` rule in `rules.rs`.
