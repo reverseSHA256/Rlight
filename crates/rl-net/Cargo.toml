@@ -1,0 +1,29 @@
+[package]
+name = "rl-net"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+[dependencies]
+tokio.workspace = true
+reqwest.workspace = true
+url.workspace = true
+bytes.workspace = true
+anyhow.workspace = true
+futures.workspace = true
+rustc-hash.workspace = true
+encoding_rs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio-tungstenite.workspace = true
+sha2.workspace = true
+ipnet.workspace = true
+rustls.workspace = true
+webpki-root-certs = "1"
+base64.workspace = true
+# for received.rs and unpack.rs; reqwest brings the same ones
+http = "1"
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["decompression-gzip", "decompression-br", "decompression-zstd", "decompression-deflate"] }
+async-compression = { version = "0.4", features = ["tokio", "deflate", "zlib"] }
+tokio-util = { version = "0.7", features = ["io"] }
