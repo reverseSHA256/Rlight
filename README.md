@@ -263,37 +263,9 @@ These are the tests where Rlight comes out ahead. Every browser loaded the same 
 | Loads its data with JavaScript | **0.14&nbsp;s**<br>**390&nbsp;MB** | 0.17&nbsp;s<br>2,042&nbsp;MB | 0.42&nbsp;s<br>952&nbsp;MB | 0.34&nbsp;s<br>741&nbsp;MB |
 | React | **0.16&nbsp;s**<br>**412&nbsp;MB** | 0.23&nbsp;s<br>1,992&nbsp;MB | 0.55&nbsp;s<br>869&nbsp;MB | 0.18&nbsp;s<br>739&nbsp;MB |
 
-Rlight also needs the least memory with 200 heavy scripts (724 MB, the others 1,003 to 1,381 MB) and with 200 pages that wait for a timer (229 MB, the others 493 to 908 MB).
-
 Each browser ran with the settings that were fastest for it. Versions: Blood Browser 0.1.14, Obscura 0.3.0, Lightpanda 1.0.11, Chrome 159. Chrome has no command that loads a list of pages, so it's only in the first table.
 
 </details>
-
-**Rlight in Docker**
-
-The comparison above was made on a Mac. This is only Rlight, once directly on that Mac and once in Docker on it:
-
-| One page | On a Mac | In Docker | In Docker, less memory |
-|---|---|---|---|
-| Plain page | 33&nbsp;ms<br>**9&nbsp;MB** | **27&nbsp;ms**<br>24&nbsp;MB | 29&nbsp;ms<br>12&nbsp;MB |
-| Loads its data with JavaScript | **85&nbsp;ms**<br>**15&nbsp;MB** | **85&nbsp;ms**<br>30&nbsp;MB | 89&nbsp;ms<br>16&nbsp;MB |
-| React | **91&nbsp;ms**<br>**15&nbsp;MB** | 92&nbsp;ms<br>35&nbsp;MB | 99&nbsp;ms<br>17&nbsp;MB |
-| Heavy script | 227&nbsp;ms<br>**17&nbsp;MB** | 164&nbsp;ms<br>31&nbsp;MB | **162&nbsp;ms**<br>19&nbsp;MB |
-| Shows its text after a timer | 370&nbsp;ms<br>**9&nbsp;MB** | **358&nbsp;ms**<br>20&nbsp;MB | 364&nbsp;ms<br>10&nbsp;MB |
-
-| 200 pages at once | On a Mac | In Docker | In Docker, less memory |
-|---|---|---|---|
-| Plain page | **0.07&nbsp;s**<br>226&nbsp;MB | 0.09&nbsp;s<br>366&nbsp;MB | 0.09&nbsp;s<br>**213&nbsp;MB** |
-| Loads its data with JavaScript | **0.14&nbsp;s**<br>390&nbsp;MB | 0.23&nbsp;s<br>384&nbsp;MB | 0.23&nbsp;s<br>**347&nbsp;MB** |
-| React | **0.16&nbsp;s**<br>420&nbsp;MB | 0.25&nbsp;s<br>393&nbsp;MB | 0.24&nbsp;s<br>**334&nbsp;MB** |
-| Heavy script | 3.40&nbsp;s<br>**687&nbsp;MB** | 1.84&nbsp;s<br>914&nbsp;MB | **1.80&nbsp;s**<br>799&nbsp;MB |
-| Shows its text after a timer | **0.40&nbsp;s**<br>**229&nbsp;MB** | 0.43&nbsp;s<br>382&nbsp;MB | 0.43&nbsp;s<br>328&nbsp;MB |
-
-With heavy scripts Rlight is up to **1.8× faster** in Docker. With 200 light pages it is up to 1.7× faster directly on the Mac.
-
-"Less memory" is the same image with one more option: `docker run --rm -e MIMALLOC_ALLOW_THP=0 ghcr.io/reversesha256/rlight ...`
-
-`docker run` itself takes about 0.15 seconds each time. So for many pages, start the container once and give it all addresses, or keep it running as a server.
 
 These are my own test pages, so try it with the sites you need.
 
