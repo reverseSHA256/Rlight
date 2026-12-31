@@ -1,0 +1,118 @@
+# Builds Rlight for each system and tries the finished program there.
+# Started by hand it stops after that. A tag like v0.1.0 also makes a draft release and the container image.
+name: release
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Debian 12 keeps the programs usable on older systems: they need glibc 2.35 or newer.
+          - { name: linux-x64, os: ubuntu-24.04, container: "rust:1-bookworm" }
+          - { name: linux-arm64, os: ubuntu-24.04-arm, container: "rust:1-bookworm" }
+          - { name: macos-arm64, os: macos-15 }
+          - { name: windows-x64, os: windows-2025 }
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      AWS_LC_SYS_PREBUILT_NASM: 1
+      EXE: ${{ matrix.name == 'windows-x64' && '.exe' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Rust
+        if: ${{ !matrix.container }}
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Build
+        run: tools/build.sh
+      - name: Try it
+        run: |
+          r="$PWD/target/release/rlight$EXE"
+          py=$(command -v python3 || command -v python)
+          mkdir try && cd try
+          echo '<title>try</title><ul id=l></ul><script>for (let i = 1; i <= 10; i++) l.innerHTML += `<li>Row ${i}</li>`</script>' > page.html
+          "$py" -m http.server 8123 --bind 127.0.0.1 > /dev/null 2>&1 & server=$!
+          sleep 3
+          page="http://127.0.0.1:8123/page.html"
+          same() { [ "$2" = "$3" ] && echo "ok   $1" || { echo "BAD  $1: '$2', expected '$3'"; exit 1; }; }
+          clean() { tr -d '\r'; }
+          "$r" version
+          same "script of a page" "$("$r" fetch "$page" --allow-private-network --eval "document.querySelectorAll('li').length" | clean)" 10
+          same "markdown" "$("$r" fetch "$page" --allow-private-network --dump markdown | clean | grep -c 'Row ')" 10
+          same "private address refused" "$("$r" fetch "$page" --quiet > /dev/null 2>&1 && echo loaded || echo refused)" refused
+          "$r" fetch "$page" --allow-private-network --dump text --screenshot page.png > /dev/null
+          same "screenshot" "$(head -c 4 page.png | tail -c 3)" PNG
+          same "https" "$("$r" fetch https://example.com --eval document.title | clean)" "Example Domain"
+          same "MCP tools" "$("$r" mcp --list-tools | "$py" -c 'import json, sys; print(len(json.load(sys.stdin)))' | clean)" 63
+          "$r" serve --port 9222 > serve.log 2>&1 & browser=$!
+          sleep 2
+          same "server" "$(curl -s http://127.0.0.1:9222/json/version | grep -c webSocketDebuggerUrl)" 1
+          kill $server $browser
+      - name: Pack
+        run: |
+          d="rlight-${{ matrix.name }}"
+          mkdir "$d" && cp "target/release/rlight$EXE" LICENSE README.md "$d/"
+          if [ -n "$EXE" ]; then 7z a "$d.zip" "$d" > /dev/null; else tar -czf "$d.tar.gz" "$d"; fi
+          ls -l "$d" "$d".*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rlight-${{ matrix.name }}
+          path: rlight-${{ matrix.name }}.*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: files, merge-multiple: true }
+      - name: Draft release
+        run: |
+          cd files && sha256sum rlight-* | tee SHA256SUMS
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --title "Rlight ${TAG#v}" --notes "Draft" rlight-* SHA256SUMS
+      - name: Container image
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          mkdir image
+          for a in amd64:x64 arm64:arm64; do
+            mkdir "image/${a%%:*}" && tar -xzf "files/rlight-linux-${a##*:}.tar.gz" -C "image/${a%%:*}" --strip-components=1
+          done
+          cat > image/Dockerfile <<'END'
+          FROM debian:bookworm-slim
+          RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates fonts-dejavu-core && rm -rf /var/lib/apt/lists/* && useradd -m rlight
+          ARG TARGETARCH
+          COPY $TARGETARCH/rlight /usr/local/bin/rlight
+          COPY $TARGETARCH/LICENSE /usr/share/doc/rlight/LICENSE
+          USER rlight
+          WORKDIR /home/rlight
+          EXPOSE 9222
+          ENTRYPOINT ["rlight"]
+          CMD ["serve", "--host", "0.0.0.0"]
+          END
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker run --privileged --rm tonistiigi/binfmt --install arm64
+          docker buildx create --use
+          docker buildx build image --platform linux/amd64,linux/arm64 --push --provenance=false \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.description=Headless browser for scraping and AI agents" \
+            --annotation "index:org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --annotation "index:org.opencontainers.image.description=Headless browser for scraping and AI agents" \
+            --tag "$image:${TAG#v}" --tag "$image:latest"
+          docker run --rm "$image:${TAG#v}" fetch https://example.com --eval document.title
