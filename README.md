@@ -243,11 +243,11 @@ These are the tests where Rlight comes out ahead. Every browser loaded the same 
 
 **200 pages at once**
 
-| Rlight is | than Blood Browser | than Obscura | than Lightpanda |
-|---|---|---|---|
-| Plain page | **1.5× faster**<br>**4.3× less memory** | **3.5× faster**<br>**2.2× less memory** | **1.4× faster**<br>**2.6× less memory** |
-| Loads its data with JavaScript | **1.2× faster**<br>**5.2× less memory** | **3× faster**<br>**2.4× less memory** | **2.4× faster**<br>**1.9× less memory** |
-| React | **1.4× faster**<br>**4.8× less memory** | **3.5× faster**<br>**2.1× less memory** | **1.1× faster**<br>**1.7× less memory** |
+| | Rlight | Next to Blood Browser | Next to Obscura | Next to Lightpanda |
+|---|---|---|---|---|
+| Plain page | **0.07&nbsp;s**<br>**221&nbsp;MB** | **1.5× faster**<br>**4.3× less memory** | **3.5× faster**<br>**2.2× less memory** | **1.4× faster**<br>**2.6× less memory** |
+| Loads its data with JavaScript | **0.14&nbsp;s**<br>**390&nbsp;MB** | **1.2× faster**<br>**5.2× less memory** | **3× faster**<br>**2.4× less memory** | **2.4× faster**<br>**1.9× less memory** |
+| React | **0.16&nbsp;s**<br>**412&nbsp;MB** | **1.4× faster**<br>**4.8× less memory** | **3.5× faster**<br>**2.1× less memory** | **1.1× faster**<br>**1.7× less memory** |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/speed-dark.svg">
